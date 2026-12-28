@@ -1,0 +1,235 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:FocusLog.ViewModels"
+             x:Class="FocusLog.Views.TimerPage"
+             x:DataType="viewModels:TimerViewModel"
+             Title="Timer"
+             Shell.NavBarIsVisible="{OnPlatform Default=True, WinUI=False}">
+
+    <Grid>
+        <!-- Standard timer + session details layout. -->
+        <ScrollView x:Name="StandardLayout">
+            <Grid x:Name="TimerLayout"
+                  Padding="{OnIdiom Phone='16,16,16,24', Default='24'}"
+                  ColumnSpacing="{OnIdiom Phone=16, Default=20}"
+                  RowSpacing="16"
+                  ColumnDefinitions="1.2*,0.8*"
+                  RowDefinitions="Auto"
+                  MaximumWidthRequest="1000"
+                  HorizontalOptions="Fill"
+                  VerticalOptions="Start">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="WindowStates">
+                        <VisualState x:Name="WideLayout">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="900" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="ColumnDefinitions" Value="1.2*,0.8*" />
+                                <Setter Property="RowDefinitions" Value="Auto" />
+                                <Setter TargetName="SessionCard" Property="Grid.Row" Value="0" />
+                                <Setter TargetName="SessionCard" Property="Grid.Column" Value="1" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="NarrowLayout">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Property="ColumnDefinitions" Value="*" />
+                                <Setter Property="RowDefinitions" Value="Auto,Auto" />
+                                <Setter TargetName="SessionCard" Property="Grid.Row" Value="1" />
+                                <Setter TargetName="SessionCard" Property="Grid.Column" Value="0" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+
+                <Border x:Name="TimerCard"
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Style="{StaticResource CardBorder}"
+                        VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="{OnIdiom Phone=14, Default=18}">
+                        <FlexLayout Direction="Row"
+                                    Wrap="Wrap"
+                                    JustifyContent="Center"
+                                    AlignItems="Center"
+                                    AlignContent="Center">
+                            <Button Text="Focus"
+                                    Margin="4"
+                                    Command="{Binding SetModeCommand}"
+                                    CommandParameter="Focus"
+                                    Style="{StaticResource SecondaryButton}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsFocusMode}" Value="True">
+                                        <Setter Property="Style" Value="{StaticResource PrimaryButton}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                            <Button Text="Short Break"
+                                    Margin="4"
+                                    Command="{Binding SetModeCommand}"
+                                    CommandParameter="ShortBreak"
+                                    Style="{StaticResource SecondaryButton}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsShortBreakMode}" Value="True">
+                                        <Setter Property="Style" Value="{StaticResource PrimaryButton}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                            <Button Text="Long Break"
+                                    Margin="4"
+                                    Command="{Binding SetModeCommand}"
+                                    CommandParameter="LongBreak"
+                                    Style="{StaticResource SecondaryButton}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsLongBreakMode}" Value="True">
+                                        <Setter Property="Style" Value="{StaticResource PrimaryButton}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </FlexLayout>
+
+                        <!-- Tap the ring to enter full-screen focus mode. -->
+                        <Grid x:Name="TimerRingHost"
+                              WidthRequest="240"
+                              HeightRequest="240"
+                              HorizontalOptions="Center"
+                              VerticalOptions="Center"
+                              BackgroundColor="Transparent">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnToggleFullScreenTapped" />
+                            </Grid.GestureRecognizers>
+                            <GraphicsView x:Name="TimerRing"
+                                          InputTransparent="True"
+                                          HorizontalOptions="Fill"
+                                          VerticalOptions="Fill" />
+                            <VerticalStackLayout WidthRequest="170"
+                                                 InputTransparent="True"
+                                                 HorizontalOptions="Center"
+                                                 VerticalOptions="Center"
+                                                 Spacing="2">
+                                <Label Text="{Binding SelectedSubject.Name, FallbackValue='No subject', TargetNullValue='No subject'}"
+                                       Style="{StaticResource TimerSubjectLabel}" />
+                                <Label Text="{Binding RemainingText}"
+                                       Style="{StaticResource TimerCountdownLabel}" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <FlexLayout Direction="Row"
+                                    Wrap="Wrap"
+                                    JustifyContent="Center"
+                                    AlignItems="Center"
+                                    AlignContent="Center">
+                            <Button Text="Start"
+                                    Margin="4"
+                                    Command="{Binding ToggleTimerCommand}"
+                                    Style="{StaticResource PrimaryButton}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsRunning}" Value="True">
+                                        <Setter Property="Text" Value="Pause" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                            <Button Text="Reset"
+                                    Margin="4"
+                                    Command="{Binding ResetTimerCommand}"
+                                    Style="{StaticResource SecondaryButton}" />
+                            <Button Text="Skip"
+                                    Margin="4"
+                                    Command="{Binding SkipTimerCommand}"
+                                    Style="{StaticResource SecondaryButton}" />
+                        </FlexLayout>
+
+                        <Label Text="Tap the timer for full-screen focus"
+                               Style="{StaticResource HintLabel}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border x:Name="SessionCard"
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Style="{StaticResource CardBorder}">
+                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14">
+                        <VerticalStackLayout Grid.Row="0" Spacing="14">
+                            <Label Text="Session details" Style="{StaticResource SectionTitle}" />
+
+                            <Picker Title="Select a subject..."
+                                    ItemsSource="{Binding Subjects}"
+                                    SelectedItem="{Binding SelectedSubject}"
+                                    ItemDisplayBinding="{Binding Name}" />
+
+                            <Label Text="Completed focus sessions are saved automatically. You can add a note when a focus session ends."
+                                   Style="{StaticResource SecondaryText}" />
+                        </VerticalStackLayout>
+
+                        <Label Grid.Row="2"
+                               Text="{Binding StatusMessage}"
+                               Style="{StaticResource SecondaryText}" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </ScrollView>
+
+        <!-- Full-screen focus mode: only the large ring, countdown and minimal controls. -->
+        <Grid x:Name="FullScreenOverlay"
+              IsVisible="False"
+              BackgroundColor="{AppThemeBinding Light={StaticResource AppBackgroundLight}, Dark={StaticResource AppBackground}}"
+              Padding="{OnIdiom Phone='16,20,16,24', Default='24'}"
+              SizeChanged="OnFullScreenOverlaySizeChanged">
+            <Grid RowDefinitions="*,Auto" RowSpacing="12">
+                <Grid x:Name="FullScreenRingHost"
+                      Grid.Row="0"
+                      WidthRequest="360"
+                      HeightRequest="360"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      BackgroundColor="Transparent">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnToggleFullScreenTapped" />
+                    </Grid.GestureRecognizers>
+                    <GraphicsView x:Name="FullScreenRing"
+                                  InputTransparent="True"
+                                  HorizontalOptions="Fill"
+                                  VerticalOptions="Fill" />
+                    <VerticalStackLayout x:Name="FullScreenReadout"
+                                         InputTransparent="True"
+                                         HorizontalOptions="Center"
+                                         VerticalOptions="Center"
+                                         Spacing="4">
+                        <Label x:Name="FullScreenSubjectLabel"
+                               Text="{Binding SelectedSubject.Name, FallbackValue='No subject', TargetNullValue='No subject'}"
+                               Style="{StaticResource FullScreenSubjectLabel}" />
+                        <Label x:Name="FullScreenCountdownLabel"
+                               Text="{Binding RemainingText}"
+                               Style="{StaticResource FullScreenCountdownLabel}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <FlexLayout Grid.Row="1"
+                            Direction="Row"
+                            Wrap="Wrap"
+                            JustifyContent="Center"
+                            AlignItems="Center"
+                            AlignContent="Center">
+                    <Button Text="Start"
+                            Margin="6"
+                            Command="{Binding ToggleTimerCommand}"
+                            Style="{StaticResource FullScreenPrimaryButton}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsRunning}" Value="True">
+                                <Setter Property="Text" Value="Pause" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Text="Exit"
+                            Margin="6"
+                            Clicked="OnExitFullScreenClicked"
+                            Style="{StaticResource FullScreenSecondaryButton}" />
+                </FlexLayout>
+            </Grid>
+        </Grid>
+    </Grid>
+</ContentPage>
