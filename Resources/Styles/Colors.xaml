@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <Color x:Key="Primary">#4F8EF7</Color>
+    <Color x:Key="PrimaryDark">#7BAAF9</Color>
+    <Color x:Key="PrimaryTextOnAccent">#0F1724</Color>
+
+    <Color x:Key="AppBackground">#111318</Color>
+    <Color x:Key="AppBackgroundLight">#F5F7FA</Color>
+    <Color x:Key="CardBackgroundDark">#1A1F2B</Color>
+    <Color x:Key="CardBackgroundLight">#FFFFFF</Color>
+    <Color x:Key="InnerCardBackgroundDark">#202736</Color>
+    <Color x:Key="InnerCardBackgroundLight">#F0F3F8</Color>
+
+    <Color x:Key="TextPrimaryDark">#F5F7FA</Color>
+    <Color x:Key="TextPrimaryLight">#1A1F2B</Color>
+    <Color x:Key="TextSecondaryDark">#A7B1C2</Color>
+    <Color x:Key="TextSecondaryLight">#5C677A</Color>
+
+    <Color x:Key="BorderDark">#2E3748</Color>
+    <Color x:Key="BorderLight">#D8DFE9</Color>
+
+    <Color x:Key="WarningText">#F0B45C</Color>
+    <Color x:Key="Danger">#E06C75</Color>
+
+    <Color x:Key="TimerRingTrack">#2A3345</Color>
+    <Color x:Key="TimerRingAccent">#994F8EF7</Color>
+
+    <Color x:Key="CalendarHeatLow">#1F2B3E</Color>
+    <Color x:Key="CalendarHeatMedium">#263C60</Color>
+    <Color x:Key="CalendarHeatHigh">#2F4E82</Color>
+    <Color x:Key="CalendarDayMuted">#566178</Color>
+
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="Black">#000000</Color>
+    <Color x:Key="OffBlack">#111318</Color>
+
+    <Color x:Key="Gray100">#E1E1E1</Color>
+    <Color x:Key="Gray200">#C8C8C8</Color>
+    <Color x:Key="Gray300">#ACACAC</Color>
+    <Color x:Key="Gray400">#919191</Color>
+    <Color x:Key="Gray500">#6E6E6E</Color>
+    <Color x:Key="Gray600">#404040</Color>
+    <Color x:Key="Gray900">#212121</Color>
+    <Color x:Key="Gray950">#141414</Color>
+
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
+    <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}"/>
+    <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}"/>
+</ResourceDictionary>
