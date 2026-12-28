@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <!-- FocusLog mark: muted ring track, primary-blue focus arc, center dot. -->
+    <circle cx="228" cy="228" r="112" fill="none" stroke="#2A3345" stroke-width="34" />
+    <path d="M 228 116 A 112 112 0 1 1 121.48 262.61" fill="none" stroke="#4F8EF7" stroke-width="34" stroke-linecap="round" />
+    <circle cx="228" cy="228" r="15" fill="#F5F7FA" />
+</svg>
