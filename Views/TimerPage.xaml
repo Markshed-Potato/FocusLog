@@ -8,47 +8,14 @@
              Shell.NavBarIsVisible="{OnPlatform Default=True, WinUI=False}">
 
     <Grid>
-        <!-- Standard timer + session details layout. -->
+        <!-- Standard timer layout: one centered card with mode buttons, subject picker, ring and controls. -->
         <ScrollView x:Name="StandardLayout">
             <Grid x:Name="TimerLayout"
                   Padding="{OnIdiom Phone='16,16,16,24', Default='24'}"
-                  ColumnSpacing="{OnIdiom Phone=16, Default=20}"
-                  RowSpacing="16"
-                  ColumnDefinitions="1.2*,0.8*"
-                  RowDefinitions="Auto"
-                  MaximumWidthRequest="1000"
+                  MaximumWidthRequest="560"
                   HorizontalOptions="Fill"
                   VerticalOptions="Start">
-                <VisualStateManager.VisualStateGroups>
-                    <VisualStateGroup x:Name="WindowStates">
-                        <VisualState x:Name="WideLayout">
-                            <VisualState.StateTriggers>
-                                <AdaptiveTrigger MinWindowWidth="900" />
-                            </VisualState.StateTriggers>
-                            <VisualState.Setters>
-                                <Setter Property="ColumnDefinitions" Value="1.2*,0.8*" />
-                                <Setter Property="RowDefinitions" Value="Auto" />
-                                <Setter TargetName="SessionCard" Property="Grid.Row" Value="0" />
-                                <Setter TargetName="SessionCard" Property="Grid.Column" Value="1" />
-                            </VisualState.Setters>
-                        </VisualState>
-                        <VisualState x:Name="NarrowLayout">
-                            <VisualState.StateTriggers>
-                                <AdaptiveTrigger MinWindowWidth="0" />
-                            </VisualState.StateTriggers>
-                            <VisualState.Setters>
-                                <Setter Property="ColumnDefinitions" Value="*" />
-                                <Setter Property="RowDefinitions" Value="Auto,Auto" />
-                                <Setter TargetName="SessionCard" Property="Grid.Row" Value="1" />
-                                <Setter TargetName="SessionCard" Property="Grid.Column" Value="0" />
-                            </VisualState.Setters>
-                        </VisualState>
-                    </VisualStateGroup>
-                </VisualStateManager.VisualStateGroups>
-
                 <Border x:Name="TimerCard"
-                        Grid.Row="0"
-                        Grid.Column="0"
                         Style="{StaticResource CardBorder}"
                         VerticalOptions="Start">
                     <VerticalStackLayout Spacing="{OnIdiom Phone=14, Default=18}">
@@ -91,6 +58,11 @@
                                 </Button.Triggers>
                             </Button>
                         </FlexLayout>
+
+                        <Picker Title="Select a subject..."
+                                ItemsSource="{Binding Subjects}"
+                                SelectedItem="{Binding SelectedSubject}"
+                                ItemDisplayBinding="{Binding Name}" />
 
                         <!-- Tap the ring to enter full-screen focus mode. -->
                         <Grid x:Name="TimerRingHost"
@@ -146,29 +118,6 @@
                         <Label Text="Tap the timer for full-screen focus"
                                Style="{StaticResource HintLabel}" />
                     </VerticalStackLayout>
-                </Border>
-
-                <Border x:Name="SessionCard"
-                        Grid.Row="0"
-                        Grid.Column="1"
-                        Style="{StaticResource CardBorder}">
-                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14">
-                        <VerticalStackLayout Grid.Row="0" Spacing="14">
-                            <Label Text="Session details" Style="{StaticResource SectionTitle}" />
-
-                            <Picker Title="Select a subject..."
-                                    ItemsSource="{Binding Subjects}"
-                                    SelectedItem="{Binding SelectedSubject}"
-                                    ItemDisplayBinding="{Binding Name}" />
-
-                            <Label Text="Completed focus sessions are saved automatically. You can add a note when a focus session ends."
-                                   Style="{StaticResource SecondaryText}" />
-                        </VerticalStackLayout>
-
-                        <Label Grid.Row="2"
-                               Text="{Binding StatusMessage}"
-                               Style="{StaticResource SecondaryText}" />
-                    </Grid>
                 </Border>
             </Grid>
         </ScrollView>

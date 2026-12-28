@@ -17,11 +17,8 @@ namespace FocusLog.Platforms.Windows;
 /// </summary>
 internal static class WindowsUiTweaks
 {
-    // Keep the top tab strip in the same centered max-width container as the page content
-    // (see the 1000-unit containers in the page XAML) and inset the first tab so its
-    // selection pill lines up with the cards' left edge (container padding 24 - pill margin 4).
+    // Cap the top tab strip width and keep the tabs centered above the page content.
     private const double ContentMaxWidth = 1000;
-    private const double ContentLeadingInset = 20;
     private static readonly ConditionalWeakTable<WinComboBox, object> PlaceholderHooked = new();
 
     /// <summary>
@@ -92,29 +89,12 @@ internal static class WindowsUiTweaks
             return false;
         }
 
-        topNavGrid.MaxWidth = double.PositiveInfinity;
-        topNavGrid.HorizontalAlignment = WinHorizontalAlignment.Left;
+        // Let the grid size to its tabs and center it horizontally so the navigation stays
+        // balanced above both narrow centered pages (Timer) and wider pages.
+        topNavGrid.MaxWidth = ContentMaxWidth;
+        topNavGrid.HorizontalAlignment = WinHorizontalAlignment.Center;
         topNavGrid.VerticalAlignment = WinVerticalAlignment.Stretch;
-
-        void Update()
-        {
-            var rootWidth = root.ActualWidth > 0 ? root.ActualWidth : navigationView.ActualWidth;
-            if (rootWidth <= 0)
-            {
-                return;
-            }
-
-            var containerWidth = Math.Min(ContentMaxWidth, rootWidth);
-            var containerLeft = (rootWidth - containerWidth) / 2d;
-            var gridLeft = Math.Min(containerLeft + ContentLeadingInset, rootWidth);
-            var gridWidth = Math.Max(0, Math.Min(ContentMaxWidth, rootWidth - gridLeft));
-
-            topNavGrid.Width = gridWidth;
-            topNavGrid.Margin = new WinThickness(gridLeft, 0, 0, 0);
-        }
-
-        Update();
-        root.SizeChanged += (_, _) => Update();
+        topNavGrid.Margin = new WinThickness(0);
         return true;
     }
 
