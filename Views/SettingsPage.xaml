@@ -1,0 +1,110 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:FocusLog.ViewModels"
+             x:Class="FocusLog.Views.SettingsPage"
+             x:DataType="viewModels:SettingsViewModel"
+             Title="Settings"
+             Shell.NavBarIsVisible="{OnPlatform Default=True, WinUI=False}">
+
+    <ScrollView>
+        <Grid x:Name="SettingsLayout"
+              Padding="{OnIdiom Phone='16,16,16,24', Default='24'}"
+              ColumnSpacing="20"
+              RowSpacing="16"
+              ColumnDefinitions="1.15*,0.85*"
+              RowDefinitions="Auto"
+              MaximumWidthRequest="1000"
+              HorizontalOptions="Fill"
+              VerticalOptions="Start">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="WindowStates">
+                    <VisualState x:Name="WideLayout">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="900" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="ColumnDefinitions" Value="1.15*,0.85*" />
+                            <Setter Property="RowDefinitions" Value="Auto" />
+                            <Setter TargetName="SettingsRightColumn" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="SettingsRightColumn" Property="Grid.Column" Value="1" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="NarrowLayout">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="0" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="ColumnDefinitions" Value="*" />
+                            <Setter Property="RowDefinitions" Value="Auto,Auto" />
+                            <Setter TargetName="SettingsRightColumn" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="SettingsRightColumn" Property="Grid.Column" Value="0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <VerticalStackLayout x:Name="SettingsLeftColumn"
+                                 Grid.Row="0"
+                                 Grid.Column="0"
+                                 Spacing="16"
+                                 VerticalOptions="Start">
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="14">
+                        <Label Text="Timer defaults" Style="{StaticResource SectionTitle}" />
+
+                        <Label Text="Focus duration (minutes)" Style="{StaticResource FieldLabel}" />
+                        <Entry Text="{Binding FocusMinutesText}" Keyboard="Numeric" Placeholder="25" />
+
+                        <Label Text="Short break duration (minutes)" Style="{StaticResource FieldLabel}" />
+                        <Entry Text="{Binding ShortBreakMinutesText}" Keyboard="Numeric" Placeholder="5" />
+
+                        <Label Text="Long break duration (minutes)" Style="{StaticResource FieldLabel}" />
+                        <Entry Text="{Binding LongBreakMinutesText}" Keyboard="Numeric" Placeholder="15" />
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,8,0,0">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Auto-start breaks" FontAttributes="Bold" />
+                                <Label Text="Automatically start the next break or focus interval when one ends."
+                                       Style="{StaticResource SecondaryText}" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1"
+                                    IsToggled="{Binding AutoStartBreaks}"
+                                    VerticalOptions="Center" />
+                        </Grid>
+
+                        <Button Text="Save settings"
+                                Command="{Binding SaveCommand}"
+                                Style="{StaticResource PrimaryButton}"
+                                HorizontalOptions="Start" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="{Binding StatusMessage}" Style="{StaticResource SecondaryText}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="SettingsRightColumn"
+                                 Grid.Row="0"
+                                 Grid.Column="1"
+                                 Spacing="16"
+                                 VerticalOptions="Start">
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="14">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                            <Image Source="focuslog_mark.png"
+                                   WidthRequest="48"
+                                   HeightRequest="48"
+                                   VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <Label Text="FocusLog" Style="{StaticResource BrandTitleLabel}" />
+                                <Label Text="Version 1.0" Style="{StaticResource SecondaryText}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Label Text="A dark, distraction-free Pomodoro and deep-work logger for planning focus sessions, tracking study time by subject, and reviewing your progress."
+                               Style="{StaticResource SecondaryText}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
+</ContentPage>

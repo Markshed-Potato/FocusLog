@@ -1,0 +1,303 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:FocusLog.ViewModels"
+             x:Class="FocusLog.Views.HistoryPage"
+             x:Name="HistoryPageRoot"
+             x:DataType="viewModels:HistoryViewModel"
+             Title="History"
+             Shell.NavBarIsVisible="{OnPlatform Default=True, WinUI=False}">
+
+    <ScrollView>
+        <Grid x:Name="HistoryLayout"
+              Padding="{OnIdiom Phone='16,16,16,24', Default='24'}"
+              ColumnSpacing="20"
+              RowSpacing="16"
+              ColumnDefinitions="1.15*,0.85*"
+              RowDefinitions="Auto"
+              MaximumWidthRequest="1000"
+              HorizontalOptions="Fill"
+              VerticalOptions="Start">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="WindowStates">
+                    <VisualState x:Name="WideLayout">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="900" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="ColumnDefinitions" Value="1.15*,0.85*" />
+                            <Setter Property="RowDefinitions" Value="Auto" />
+                            <Setter TargetName="HistoryRightColumn" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="HistoryRightColumn" Property="Grid.Column" Value="1" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="NarrowLayout">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="0" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="ColumnDefinitions" Value="*" />
+                            <Setter Property="RowDefinitions" Value="Auto,Auto" />
+                            <Setter TargetName="HistoryRightColumn" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="HistoryRightColumn" Property="Grid.Column" Value="0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <VerticalStackLayout x:Name="HistoryLeftColumn"
+                                 Grid.Row="0"
+                                 Grid.Column="0"
+                                 Spacing="16"
+                                 VerticalOptions="Start">
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="This week" Style="{StaticResource SectionTitle}" />
+                        <Label Text="{Binding WeekRangeText}" Style="{StaticResource SecondaryText}" />
+                        <Label Text="{Binding TotalWeekHoursText}" Style="{StaticResource TimerDisplay}" FontSize="40" />
+                        <Label Text="Total focus hours logged" Style="{StaticResource SecondaryText}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Study calendar" Style="{StaticResource SectionTitle}" />
+
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <Button Grid.Column="0"
+                                    Text="Prev"
+                                    Command="{Binding PreviousMonthCommand}"
+                                    Style="{StaticResource SmallSecondaryButton}"
+                                    VerticalOptions="Center" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding MonthTitle}"
+                                   Style="{StaticResource CalendarMonthTitle}"
+                                   VerticalOptions="Center" />
+                            <Button Grid.Column="2"
+                                    Text="Next"
+                                    Command="{Binding NextMonthCommand}"
+                                    Style="{StaticResource SmallSecondaryButton}"
+                                    VerticalOptions="Center" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*,*,*,*,*,*">
+                            <Label Grid.Column="0" Text="Mon" Style="{StaticResource CalendarWeekdayLabel}" />
+                            <Label Grid.Column="1" Text="Tue" Style="{StaticResource CalendarWeekdayLabel}" />
+                            <Label Grid.Column="2" Text="Wed" Style="{StaticResource CalendarWeekdayLabel}" />
+                            <Label Grid.Column="3" Text="Thu" Style="{StaticResource CalendarWeekdayLabel}" />
+                            <Label Grid.Column="4" Text="Fri" Style="{StaticResource CalendarWeekdayLabel}" />
+                            <Label Grid.Column="5" Text="Sat" Style="{StaticResource CalendarWeekdayLabel}" />
+                            <Label Grid.Column="6" Text="Sun" Style="{StaticResource CalendarWeekdayLabel}" />
+                        </Grid>
+
+                        <Grid BindableLayout.ItemsSource="{Binding CalendarDays}"
+                              RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+                              ColumnDefinitions="*,*,*,*,*,*,*">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="viewModels:CalendarDayItem">
+                                    <Border Grid.Row="{Binding Row}"
+                                            Grid.Column="{Binding Column}"
+                                            Style="{StaticResource CalendarDayCell}">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding HeatLevel}" Value="Low">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource CalendarHeatLow}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding HeatLevel}" Value="Medium">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource CalendarHeatMedium}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding HeatLevel}" Value="High">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource CalendarHeatHigh}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                                <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnCalendarDayTapped" />
+                                        </Border.GestureRecognizers>
+                                        <VerticalStackLayout VerticalOptions="Center" Spacing="0">
+                                            <Label Text="{Binding DayNumber}" Style="{StaticResource CalendarDayNumber}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsCurrentMonth}" Value="False">
+                                                        <Setter Property="TextColor" Value="{StaticResource CalendarDayMuted}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsToday}" Value="True">
+                                                        <Setter Property="TextColor" Value="{StaticResource PrimaryDark}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="TextColor" Value="{StaticResource PrimaryTextOnAccent}" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                            <Label Text="{Binding HoursText}"
+                                                   IsVisible="{Binding HasSessions}"
+                                                   Style="{StaticResource CalendarDayHours}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="TextColor" Value="{StaticResource PrimaryTextOnAccent}" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </Grid>
+
+                        <Border Style="{StaticResource InnerCardBorder}">
+                            <VerticalStackLayout Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Label Text="{Binding SelectedDateText}"
+                                           Style="{StaticResource SelectedDateLabel}"
+                                           VerticalOptions="Center" />
+                                    <Label Grid.Column="1"
+                                           Text="{Binding SelectedDayTotalText}"
+                                           Style="{StaticResource SelectedTotalLabel}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+
+                                <Label Text="No sessions logged on this day."
+                                       IsVisible="{Binding IsSelectedDayEmpty}"
+                                       Style="{StaticResource SecondaryText}" />
+
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding SelectedDaySessions}" Spacing="8">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="viewModels:SessionListItem">
+                                            <Border Style="{StaticResource PreviewSessionBorder}">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                                    <BoxView WidthRequest="4"
+                                                             HeightRequest="34"
+                                                             CornerRadius="2"
+                                                             VerticalOptions="Center"
+                                                             Color="{Binding SubjectColorHex}" />
+                                                    <VerticalStackLayout Grid.Column="1" Spacing="1">
+                                                        <Label Text="{Binding SubjectName}" FontAttributes="Bold" FontSize="13" />
+                                                        <Label Text="{Binding CompletedTimeText}" Style="{StaticResource SecondaryText}" />
+                                                        <Label Text="{Binding Note}"
+                                                               IsVisible="{Binding HasNote}"
+                                                               Style="{StaticResource SecondaryText}" />
+                                                    </VerticalStackLayout>
+                                                    <Label Grid.Column="2"
+                                                           Text="{Binding DurationText}"
+                                                           Style="{StaticResource SecondaryText}"
+                                                           VerticalOptions="Center" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="HistoryRightColumn"
+                                 Grid.Row="0"
+                                 Grid.Column="1"
+                                 Spacing="16"
+                                 VerticalOptions="Start">
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Label Text="Per-subject breakdown" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                            <Button Grid.Column="1"
+                                    Text="Refresh"
+                                    Command="{Binding LoadCommand}"
+                                    Style="{StaticResource SmallSecondaryButton}" />
+                        </Grid>
+
+                        <CollectionView ItemsSource="{Binding WeeklySummaries}" SelectionMode="None">
+                            <CollectionView.EmptyView>
+                                <Label Text="No subjects to summarize yet."
+                                       Style="{StaticResource SecondaryText}" />
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="viewModels:WeeklySubjectSummary">
+                                    <Border Style="{StaticResource InnerCardBorder}" Margin="0,0,0,10">
+                                        <VerticalStackLayout Spacing="8">
+                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                                <BoxView WidthRequest="12"
+                                                         HeightRequest="12"
+                                                         CornerRadius="6"
+                                                         VerticalOptions="Center"
+                                                         Color="{Binding ColorHex}" />
+                                                <Label Grid.Column="1"
+                                                       Text="{Binding SubjectName}"
+                                                       FontAttributes="Bold"
+                                                       VerticalOptions="Center" />
+                                                <Label Grid.Column="2"
+                                                       Text="{Binding ProgressText}"
+                                                       Style="{StaticResource SecondaryText}"
+                                                       VerticalOptions="Center" />
+                                            </Grid>
+                                            <ProgressBar Progress="{Binding Progress}" />
+                                            <Label Text="{Binding GoalText}" Style="{StaticResource SecondaryText}" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Recent sessions" Style="{StaticResource SectionTitle}" />
+
+                        <CollectionView ItemsSource="{Binding RecentSessions}" SelectionMode="None">
+                            <CollectionView.EmptyView>
+                                <Label Text="No sessions logged yet. Complete a focus session to see it here."
+                                       Style="{StaticResource SecondaryText}" />
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="viewModels:SessionListItem">
+                                    <Border Style="{StaticResource InnerCardBorder}" Margin="0,0,0,10">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto">
+                                            <BoxView Grid.RowSpan="3"
+                                                     WidthRequest="10"
+                                                     HeightRequest="48"
+                                                     CornerRadius="5"
+                                                     VerticalOptions="Center"
+                                                     Color="{Binding SubjectColorHex}" />
+
+                                            <Label Grid.Column="1"
+                                                   Text="{Binding SubjectName}"
+                                                   FontAttributes="Bold" />
+                                            <Label Grid.Column="2"
+                                                   Text="{Binding DurationText}"
+                                                   Style="{StaticResource SecondaryText}" />
+
+                                            <HorizontalStackLayout Grid.Row="1" Grid.Column="1" Spacing="8">
+                                                <Label Text="{Binding ModeDisplay}" Style="{StaticResource SecondaryText}" />
+                                                <Label Text="-" Style="{StaticResource SecondaryText}" />
+                                                <Label Text="{Binding CompletedAtText}" Style="{StaticResource SecondaryText}" />
+                                            </HorizontalStackLayout>
+
+                                            <Button Grid.Row="1"
+                                                    Grid.Column="2"
+                                                    Text="Delete"
+                                                    Command="{Binding Source={x:Reference HistoryPageRoot}, Path=BindingContext.DeleteSessionCommand}"
+                                                    CommandParameter="{Binding .}"
+                                                    Style="{StaticResource SmallSecondaryButton}" />
+
+                                            <Label Grid.Row="2"
+                                                   Grid.Column="1"
+                                                   Grid.ColumnSpan="2"
+                                                   Text="{Binding Note}"
+                                                   IsVisible="{Binding HasNote}"
+                                                   Style="{StaticResource SecondaryText}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="{Binding StatusMessage}" Style="{StaticResource SecondaryText}" />
+            </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
+</ContentPage>

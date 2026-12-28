@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="FocusLog.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:FocusLog.Views"
+    Title="FocusLog"
+    FlyoutBehavior="Disabled">
+
+    <!-- Phone: bottom navigation tabs. Windows: centered top tab strip (see WindowsUiTweaks). -->
+    <TabBar>
+        <ShellContent
+            Title="Timer"
+            Icon="tab_timer.png"
+            ContentTemplate="{DataTemplate views:TimerPage}"
+            Route="TimerPage" />
+        <ShellContent
+            Title="Subjects"
+            Icon="tab_subjects.png"
+            ContentTemplate="{DataTemplate views:SubjectsPage}"
+            Route="SubjectsPage" />
+        <ShellContent
+            Title="History"
+            Icon="tab_history.png"
+            ContentTemplate="{DataTemplate views:HistoryPage}"
+            Route="HistoryPage" />
+        <ShellContent
+            Title="Settings"
+            Icon="tab_settings.png"
+            ContentTemplate="{DataTemplate views:SettingsPage}"
+            Route="SettingsPage" />
+    </TabBar>
+
+</Shell>

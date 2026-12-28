@@ -1,0 +1,212 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:FocusLog.ViewModels"
+             xmlns:models="clr-namespace:FocusLog.Models"
+             x:Class="FocusLog.Views.SubjectsPage"
+             x:Name="SubjectsPageRoot"
+             x:DataType="viewModels:SubjectsViewModel"
+             Title="Subjects"
+             Shell.NavBarIsVisible="{OnPlatform Default=True, WinUI=False}">
+
+    <ScrollView>
+        <Grid x:Name="SubjectsLayout"
+              Padding="{OnIdiom Phone='16,16,16,24', Default='24'}"
+              ColumnSpacing="20"
+              RowSpacing="16"
+              ColumnDefinitions="1.05*,0.95*"
+              RowDefinitions="Auto"
+              MaximumWidthRequest="1000"
+              HorizontalOptions="Fill"
+              VerticalOptions="Start">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="WindowStates">
+                    <VisualState x:Name="WideLayout">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="900" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="ColumnDefinitions" Value="1.05*,0.95*" />
+                            <Setter Property="RowDefinitions" Value="Auto" />
+                            <Setter TargetName="SubjectsRightColumn" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="SubjectsRightColumn" Property="Grid.Column" Value="1" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="NarrowLayout">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="0" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="ColumnDefinitions" Value="*" />
+                            <Setter Property="RowDefinitions" Value="Auto,Auto" />
+                            <Setter TargetName="SubjectsRightColumn" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="SubjectsRightColumn" Property="Grid.Column" Value="0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <VerticalStackLayout x:Name="SubjectsLeftColumn"
+                                 Grid.Row="0"
+                                 Grid.Column="0"
+                                 Spacing="16"
+                                 VerticalOptions="Start">
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Add subject" Style="{StaticResource SectionTitle}" />
+
+                        <Label Text="Name" Style="{StaticResource FieldLabel}" />
+                        <Entry Text="{Binding NewSubjectName}" Placeholder="e.g. Math, Thesis, Client project" />
+
+                        <Label Text="Color tag" Style="{StaticResource FieldLabel}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <Picker Grid.Column="0"
+                                    ItemsSource="{Binding ColorOptions}"
+                                    SelectedItem="{Binding NewSubjectColorHex}" />
+                            <Border Grid.Column="1"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                                    Padding="8"
+                                    VerticalOptions="Center">
+                                <BoxView WidthRequest="28"
+                                         HeightRequest="28"
+                                         CornerRadius="6"
+                                         Color="{Binding NewSubjectColorHex}" />
+                            </Border>
+                        </Grid>
+
+                        <Label Text="Weekly goal (hours)" Style="{StaticResource FieldLabel}" />
+                        <Entry Text="{Binding NewWeeklyGoalHoursText}" Keyboard="Numeric" Placeholder="0" />
+
+                        <Button Text="Add subject"
+                                Command="{Binding AddSubjectCommand}"
+                                Style="{StaticResource PrimaryButton}"
+                                HorizontalOptions="Start" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}" IsVisible="{Binding IsEditing}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Edit subject" Style="{StaticResource SectionTitle}" />
+
+                        <Label Text="Name" Style="{StaticResource FieldLabel}" />
+                        <Entry Text="{Binding EditSubjectName}" />
+
+                        <Label Text="Color tag" Style="{StaticResource FieldLabel}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <Picker Grid.Column="0"
+                                    ItemsSource="{Binding ColorOptions}"
+                                    SelectedItem="{Binding EditSubjectColorHex}" />
+                            <Border Grid.Column="1"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                                    Padding="8"
+                                    VerticalOptions="Center">
+                                <BoxView WidthRequest="28"
+                                         HeightRequest="28"
+                                         CornerRadius="6"
+                                         Color="{Binding EditSubjectColorHex}" />
+                            </Border>
+                        </Grid>
+
+                        <Label Text="Weekly goal (hours)" Style="{StaticResource FieldLabel}" />
+                        <Entry Text="{Binding EditWeeklyGoalHoursText}" Keyboard="Numeric" />
+
+                        <FlexLayout Direction="Row"
+                                    Wrap="Wrap"
+                                    AlignItems="Center"
+                                    AlignContent="Start"
+                                    JustifyContent="Start">
+                            <Button Text="Save changes"
+                                    Margin="0,0,10,0"
+                                    Command="{Binding SaveEditCommand}"
+                                    Style="{StaticResource PrimaryButton}" />
+                            <Button Text="Cancel"
+                                    Command="{Binding CancelEditCommand}"
+                                    Style="{StaticResource SecondaryButton}" />
+                        </FlexLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="{Binding StatusMessage}" Style="{StaticResource SecondaryText}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="SubjectsRightColumn"
+                                 Grid.Row="0"
+                                 Grid.Column="1"
+                                 Spacing="16"
+                                 VerticalOptions="Start">
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <Label Text="Your subjects"
+                                   Style="{StaticResource SectionTitle}"
+                                   VerticalOptions="Center" />
+                            <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                                <Label Text="Show archived" Style="{StaticResource SecondaryText}" VerticalOptions="Center" />
+                                <Switch IsToggled="{Binding ShowArchived}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Grid>
+
+                        <CollectionView ItemsSource="{Binding Subjects}" SelectionMode="None">
+                            <CollectionView.EmptyView>
+                                <Label Text="No subjects yet. Add one to get started."
+                                       Style="{StaticResource SecondaryText}" />
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:Subject">
+                                    <Border Style="{StaticResource InnerCardBorder}" Margin="0,0,0,10">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto">
+                                            <BoxView Grid.RowSpan="{OnIdiom Phone=3, Default=2}"
+                                                     WidthRequest="12"
+                                                     HeightRequest="44"
+                                                     CornerRadius="6"
+                                                     VerticalOptions="Center"
+                                                     Color="{Binding ColorHex}" />
+
+                                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                                <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
+                                                <Label Text="{Binding WeeklyGoalHours, StringFormat='Weekly goal: {0:0.##} h'}"
+                                                       Style="{StaticResource SecondaryText}" />
+                                            </VerticalStackLayout>
+
+                                            <HorizontalStackLayout Grid.Row="{OnIdiom Phone=2, Default=0}"
+                                                                   Grid.Column="{OnIdiom Phone=1, Default=2}"
+                                                                   Grid.RowSpan="{OnIdiom Phone=1, Default=2}"
+                                                                   Margin="{OnIdiom Phone='0,10,0,0', Default='0'}"
+                                                                   Spacing="8"
+                                                                   VerticalOptions="Center">
+                                                <Button Text="Edit"
+                                                        Command="{Binding Source={x:Reference SubjectsPageRoot}, Path=BindingContext.BeginEditCommand}"
+                                                        CommandParameter="{Binding .}"
+                                                        Style="{StaticResource SmallButton}" />
+                                                <Button Text="Archive"
+                                                        Command="{Binding Source={x:Reference SubjectsPageRoot}, Path=BindingContext.ToggleArchiveCommand}"
+                                                        CommandParameter="{Binding .}"
+                                                        Style="{StaticResource SmallSecondaryButton}">
+                                                    <Button.Triggers>
+                                                        <DataTrigger TargetType="Button" Binding="{Binding IsArchived}" Value="True">
+                                                            <Setter Property="Text" Value="Unarchive" />
+                                                        </DataTrigger>
+                                                    </Button.Triggers>
+                                                </Button>
+                                            </HorizontalStackLayout>
+
+                                            <Label Grid.Row="1"
+                                                   Grid.Column="1"
+                                                   Text="Archived"
+                                                   IsVisible="{Binding IsArchived}"
+                                                   TextColor="{StaticResource WarningText}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
+</ContentPage>
